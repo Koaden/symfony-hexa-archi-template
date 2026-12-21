@@ -79,6 +79,7 @@ services:
       KDRIVE_TOKEN: ${KDRIVE_TOKEN:-}
       KDRIVE_DRIVE_ID: ${KDRIVE_DRIVE_ID:-}
       KDRIVE_FOLDER_ID: ${KDRIVE_FOLDER_ID:-}
+      KDRIVE_KEEP: ${KDRIVE_KEEP:-30}
     volumes:
       - db_backups:/backups:ro
       - ./docker/offsite/kdrive-upload.sh:/offsite/kdrive-upload.sh:ro

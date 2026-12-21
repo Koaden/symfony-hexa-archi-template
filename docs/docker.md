@@ -187,7 +187,7 @@ are installed in `base` because the extensions compile against them.
 - `db-backup` dumps the database daily and keeps 7 days in `db_backups`.
   `make prod.offsite` also starts `db-offsite`, which uploads the latest dump to a
   kDrive folder through the Infomaniak API (`KDRIVE_TOKEN`, `KDRIVE_DRIVE_ID`,
-  `KDRIVE_FOLDER_ID` in `.env`). It does not prune old files in kDrive.
+  `KDRIVE_FOLDER_ID` in `.env`) and keeps the last `KDRIVE_KEEP` dumps there (30 by default).
   Run `make db.restore.test` regularly: a backup that was never restored is not a
   backup.
 - Composer scripts are skipped at build time (`--no-scripts`) to avoid building a
