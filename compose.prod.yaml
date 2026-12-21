@@ -68,25 +68,20 @@ services:
       - app
     logging: *default-logging
 
-  # Optional off-site copy of the backups. Enable with `make prod.offsite`.
-  # Needs docker/rclone/rclone.conf (git-ignored) and OFFSITE_REMOTE, e.g. "b2:my-bucket/db".
+  # Optional off-site copy of the latest dump to kDrive. Enable with `make prod.offsite`.
+  # Needs KDRIVE_TOKEN (API token, scope drive), KDRIVE_DRIVE_ID and KDRIVE_FOLDER_ID in .env.
   db-offsite:
-    image: rclone/rclone:1
+    image: curlimages/curl:8
     profiles: ["offsite"]
     restart: unless-stopped
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ["/bin/sh", "/offsite/kdrive-upload.sh"]
     environment:
-      OFFSITE_REMOTE: ${OFFSITE_REMOTE:-}
-    command:
-      - |
-        test -n "$$OFFSITE_REMOTE" || { echo "OFFSITE_REMOTE is required"; exit 1; };
-        while true; do
-          rclone copy /backups "$$OFFSITE_REMOTE";
-          sleep 86400;
-        done
+      KDRIVE_TOKEN: ${KDRIVE_TOKEN:-}
+      KDRIVE_DRIVE_ID: ${KDRIVE_DRIVE_ID:-}
+      KDRIVE_FOLDER_ID: ${KDRIVE_FOLDER_ID:-}
     volumes:
       - db_backups:/backups:ro
-      - ./docker/rclone/rclone.conf:/config/rclone/rclone.conf:ro
+      - ./docker/offsite/kdrive-upload.sh:/offsite/kdrive-upload.sh:ro
     logging: *default-logging
 
 networks:
