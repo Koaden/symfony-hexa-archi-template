@@ -23,6 +23,8 @@ services:
     tmpfs:
       - /tmp
       - /app/apps/symfony/var:uid=1000,gid=999
+      - /data
+      - /config
     cap_drop:
       - ALL
     cap_add:
@@ -52,12 +54,13 @@ services:
     volumes:
       - db_backups:/backups
     entrypoint: ["/bin/sh", "-c"]
-    command: >
-      while true; do
-        pg_dump -Fc -f /backups/db-$$(date +%Y%m%d-%H%M%S).dump;
-        find /backups -maxdepth 1 -type f -name '*.dump' -mtime +7 -delete;
-        sleep 86400;
-      done
+    command:
+      - |
+        while true; do
+          pg_dump -Fc -f /backups/db-$$(date +%Y%m%d-%H%M%S).dump;
+          find /backups -maxdepth 1 -type f -name '*.dump' -mtime +7 -delete;
+          sleep 86400;
+        done
     depends_on:
       db:
         condition: service_healthy
@@ -72,12 +75,13 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     environment:
       OFFSITE_REMOTE: ${OFFSITE_REMOTE:-}
-    command: >
-      test -n "$$OFFSITE_REMOTE" || { echo "OFFSITE_REMOTE is required"; exit 1; };
-      while true; do
-        rclone copy /backups "$$OFFSITE_REMOTE";
-        sleep 86400;
-      done
+    command:
+      - |
+        test -n "$$OFFSITE_REMOTE" || { echo "OFFSITE_REMOTE is required"; exit 1; };
+        while true; do
+          rclone copy /backups "$$OFFSITE_REMOTE";
+          sleep 86400;
+        done
     volumes:
       - db_backups:/backups:ro
       - ./docker/rclone/rclone.conf:/config/rclone/rclone.conf:ro
