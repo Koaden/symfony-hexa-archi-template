@@ -106,7 +106,7 @@ prod: ## Build and start the production stack
 
 .PHONY: prod.offsite
 prod.offsite: ## Start production with the off-site backup sidecar
-	@test -f docker/rclone/rclone.conf || { echo "Missing docker/rclone/rclone.conf (rclone config)"; exit 1; }
+	@grep -q "^KDRIVE_TOKEN=." .env || { echo "Missing KDRIVE_TOKEN in .env"; exit 1; }
 	$(COMPOSE_PROD) --profile offsite up -d --build
 
 .PHONY: dev.build

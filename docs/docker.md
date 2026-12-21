@@ -185,8 +185,9 @@ are installed in `base` because the extensions compile against them.
 - `make prod` refuses the dev placeholder `APP_SECRET`. `POSTGRES_PASSWORD` is
   required.
 - `db-backup` dumps the database daily and keeps 7 days in `db_backups`.
-  `make prod.offsite` also starts `db-offsite`, which copies the dumps to an rclone
-  remote (`OFFSITE_REMOTE`, config in git-ignored `docker/rclone/rclone.conf`).
+  `make prod.offsite` also starts `db-offsite`, which uploads the latest dump to a
+  kDrive folder through the Infomaniak API (`KDRIVE_TOKEN`, `KDRIVE_DRIVE_ID`,
+  `KDRIVE_FOLDER_ID` in `.env`). It does not prune old files in kDrive.
   Run `make db.restore.test` regularly: a backup that was never restored is not a
   backup.
 - Composer scripts are skipped at build time (`--no-scripts`) to avoid building a
