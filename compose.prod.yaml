@@ -23,8 +23,8 @@ services:
     tmpfs:
       - /tmp
       - /app/apps/symfony/var:uid=1000,gid=999
-      - /data
-      - /config
+      - /data:uid=1000,gid=999
+      - /config:uid=1000,gid=999
     cap_drop:
       - ALL
     cap_add:
@@ -64,6 +64,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - app
     logging: *default-logging
 
   # Optional off-site copy of the backups. Enable with `make prod.offsite`.
