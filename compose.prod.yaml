@@ -10,18 +10,15 @@ services:
     build:
       target: prod
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+    networks:
+      - app
+      - proxy
     environment:
       APP_ENV: prod
       APP_SECRET: ${APP_SECRET:?APP_SECRET is required}
-      SERVER_NAME: ${SERVER_NAME:-localhost}
+      SERVER_NAME: ":80"
+      SYMFONY_TRUSTED_PROXIES: private_ranges
       SENTRY_DSN: ${SENTRY_DSN:-}
-    volumes:
-      - caddy_data:/data
-      - caddy_config:/config
     read_only: true
     tmpfs:
       - /tmp
@@ -85,6 +82,10 @@ services:
       - db_backups:/backups:ro
       - ./docker/rclone/rclone.conf:/config/rclone/rclone.conf:ro
     logging: *default-logging
+
+networks:
+  proxy:
+    external: true
 
 volumes:
   db_data_prod:

@@ -168,15 +168,20 @@ are installed in `base` because the extensions compile against them.
   and the autoloader is classmap-authoritative.
 - OPcache is enabled with JIT; `validate_timestamps=0` because files do not change
   inside the image.
-- `Caddyfile.prod` uses `{$SERVER_NAME:localhost}` and automatic HTTPS. Set
-  `SERVER_NAME` to the real domain and expose ports 80/443.
+- Production runs behind a shared reverse proxy (one Caddy per server, in its own
+  repo, terminating TLS for every project). The `php` container publishes no port:
+  it serves plain HTTP (`SERVER_NAME=:80`) and joins the external Docker network
+  `proxy`, created once per server with `docker network create proxy`. The proxy
+  reaches it by container name (`<project>-php-1:80`).
+- `SYMFONY_TRUSTED_PROXIES=private_ranges` makes Symfony trust the `X-Forwarded-*`
+  headers sent by the proxy, so `https`, the host and the client IP are correct.
 - Worker mode is intentionally **disabled**. PHP workers require
   `runtime/frankenphp-symfony` and careful service reset; enabling it without that
   leaks state between requests. See below to opt in.
 - The `php` container runs as the unprivileged `app` user, with a read-only
   filesystem, `var/` on a tmpfs, all capabilities dropped except
   `NET_BIND_SERVICE`, memory/CPU limits (`PHP_MEM_LIMIT`, `PHP_CPUS`,
-  `DB_MEM_LIMIT`) and rotated logs. UDP 443 is published for HTTP/3.
+  `DB_MEM_LIMIT`) and rotated logs.
 - `make prod` refuses the dev placeholder `APP_SECRET`. `POSTGRES_PASSWORD` is
   required.
 - `db-backup` dumps the database daily and keeps 7 days in `db_backups`.
@@ -216,7 +221,6 @@ The variables have one consumer each:
 Required production values:
 
 - `APP_SECRET` (the `.env.dist` value is a dev placeholder) — generate with `openssl rand -hex 32`;
-- `SERVER_NAME` — public hostname for Caddy/ACME;
 - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` — db container init only, use real secrets;
 - `DATABASE_URL` — point at the managed database in a real deployment.
 
