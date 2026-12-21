@@ -45,13 +45,20 @@ while true; do
     size=$(wc -c < "$latest")
     url="$api/3/drive/$KDRIVE_DRIVE_ID/upload?directory_id=$KDRIVE_FOLDER_ID&file_name=$name&total_size=$size"
 
-    if curl -fsS -X POST -H "$auth" -H "Content-Type: application/octet-stream" --data-binary "@$latest" -o /dev/null "$url"; then
-      echo "uploaded $name"
-      last_uploaded="$latest"
-      prune_remote_dumps || echo "prune failed"
-    else
-      echo "upload failed for $name"
-    fi
+    status=$(curl -sS -X POST -H "$auth" -H "Content-Type: application/octet-stream" --data-binary "@$latest" -o /dev/null -w '%{http_code}' "$url" || echo 000)
+
+    case "$status" in
+      2??) echo "uploaded $name" ;;
+      409) echo "already in kDrive: $name" ;;
+      *) echo "upload failed for $name (HTTP $status)" ;;
+    esac
+
+    case "$status" in
+      2??|409)
+        last_uploaded="$latest"
+        prune_remote_dumps || echo "prune failed"
+        ;;
+    esac
   fi
 
   sleep 3600
