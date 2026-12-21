@@ -71,7 +71,7 @@ services:
   # Optional off-site copy of the latest dump to kDrive. Enable with `make prod.offsite`.
   # Needs KDRIVE_TOKEN (API token, scope drive), KDRIVE_DRIVE_ID and KDRIVE_FOLDER_ID in .env.
   db-offsite:
-    image: curlimages/curl:8
+    image: curlimages/curl:8.24.0
     profiles: ["offsite"]
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/offsite/kdrive-upload.sh"]
